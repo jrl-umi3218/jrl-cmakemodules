@@ -208,7 +208,10 @@ foreach(ll IN LISTS all_interface_link_libraries)
             APPEND fd
             "    message(FATAL_ERROR \"Package ${package_name} does not report its version (${package_name}_VERSION is not set), so MINIMAL_VERSION ${minimal_version} required by @PROJECT_NAME@ cannot be checked.\")\n"
         )
-        string(APPEND fd "elseif(NOT ${package_name}_VERSION VERSION_GREATER_EQUAL ${minimal_version})\n")
+        string(
+            APPEND fd
+            "elseif(NOT ${package_name}_VERSION VERSION_GREATER_EQUAL ${minimal_version})\n"
+        )
         string(
             APPEND fd
             "    message(FATAL_ERROR \"Package ${package_name} found in version \${${package_name}_VERSION} does not satisfy MINIMAL_VERSION ${minimal_version} required by @PROJECT_NAME@.\")\n"
