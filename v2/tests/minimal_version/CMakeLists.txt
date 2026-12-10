@@ -12,16 +12,16 @@ add_cmake_test(
     NAME mv-project-new
     SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/mv-project"
     DEPENDS jrl-cmakemodules
-    EXTRA_OPTIONS "-DFAKE_DEP_VERSION=3.5.0"
+    EXTRA_OPTIONS "-DFAKE_DEP_VERSION=3.5.0" "-DMV_FIND_REQUIRED=ON"
 )
 
-# 2. The dependency is older than MINIMAL_VERSION: jrl_find_package refuses it.
+# 2. Required dependency older than MINIMAL_VERSION: fatal error.
 add_cmake_test(
     NAME mv-project-old
     SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/mv-project"
     DEPENDS jrl-cmakemodules
-    EXTRA_OPTIONS "-DFAKE_DEP_VERSION=2.9.0"
-    PASS_REGULAR_EXPRESSION "does not satisfy MINIMAL_VERSION"
+    EXTRA_OPTIONS "-DFAKE_DEP_VERSION=2.9.0" "-DMV_FIND_REQUIRED=ON"
+    PASS_REGULAR_EXPRESSION "CMake Error at .*does not satisfy MINIMAL_VERSION"
 )
 
 # 3. A consumer built against a new enough dependency imports the package.
@@ -49,12 +49,41 @@ add_cmake_test(
     PASS_REGULAR_EXPRESSION "Missing values for keyword\\(s\\): MINIMAL_VERSION"
 )
 
-# 6. A package found without reporting a version cannot satisfy the request either: the
-# requirement would silently disappear.
+# 6. A package found without reporting a version cannot satisfy the request either
 add_cmake_test(
     NAME mv-project-nover
     SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/mv-project"
     DEPENDS jrl-cmakemodules
-    EXTRA_OPTIONS "-DFAKE_DEP_NO_VERSION=ON"
-    PASS_REGULAR_EXPRESSION "does not report its version"
+    EXTRA_OPTIONS "-DFAKE_DEP_NO_VERSION=ON" "-DMV_FIND_REQUIRED=ON"
+    PASS_REGULAR_EXPRESSION "CMake Error at .*does not report its version"
+)
+
+# 7. Optional dependency, new enough: accepted, exactly like the required one.
+add_cmake_test(
+    NAME mv-project-optional-new
+    SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/mv-project"
+    DEPENDS jrl-cmakemodules
+    EXTRA_OPTIONS "-DFAKE_DEP_VERSION=3.5.0" "-DMV_FIND_REQUIRED=OFF"
+)
+
+# 8. Optional dependency older than MINIMAL_VERSION: warning, FakeDep_FOUND set to FALSE, and
+# the project still goes all the way to the installation.
+add_cmake_test(
+    NAME mv-project-optional-old
+    SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/mv-project"
+    DEPENDS jrl-cmakemodules
+    EXTRA_OPTIONS "-DFAKE_DEP_VERSION=2.9.0" "-DMV_FIND_REQUIRED=OFF"
+    PASS_REGULAR_EXPRESSION
+        "CMake Warning at .*does not satisfy MINIMAL_VERSION.*CHECK: FakeDep_FOUND=FALSE.*CHECK: installed"
+)
+
+# 9. Same for a package that does not report its version: warning, FakeDep_FOUND set to FALSE, and
+# the project still goes all the way to the installation.
+add_cmake_test(
+    NAME mv-project-optional-nover
+    SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/mv-project"
+    DEPENDS jrl-cmakemodules
+    EXTRA_OPTIONS "-DFAKE_DEP_NO_VERSION=ON" "-DMV_FIND_REQUIRED=OFF"
+    PASS_REGULAR_EXPRESSION
+        "CMake Warning at .*does not report its version.*CHECK: FakeDep_FOUND=FALSE.*CHECK: installed"
 )

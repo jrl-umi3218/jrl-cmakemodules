@@ -2001,6 +2001,15 @@ macro(jrl_find_package)
     set(find_package_args ${arg_UNPARSED_ARGUMENTS})
     set(minimal_version ${arg_MINIMAL_VERSION})
 
+    # If REQUIRED is set, MINIMAL_VERSION will report a fatal error
+    if("REQUIRED" IN_LIST find_package_args)
+        set(package_is_required TRUE)
+        set(problem_severity FATAL_ERROR)
+    else()
+        set(package_is_required FALSE)
+        set(problem_severity WARNING)
+    endif()
+
     # We want to skip the find_package call if all expected targets are already present,
     # imported by another package for example.
     set(all_expected_targets_present TRUE)
@@ -2116,21 +2125,28 @@ The expected targets that were not imported are: ${unmatched_expected_targets_pp
     endif()
 
     if(DEFINED minimal_version AND ${package_name}_FOUND AND NOT skip_find_package)
+        set(version_problem "")
         if(NOT ${package_name}_VERSION)
-            message(
-                FATAL_ERROR
+            set(version_problem
                 "Package '${package_name}' does not report its version (${package_name}_VERSION is not set), so MINIMAL_VERSION ${minimal_version} cannot be checked."
             )
         elseif(NOT ${${package_name}_VERSION} VERSION_GREATER_EQUAL ${minimal_version})
-            message(
-                FATAL_ERROR
+            set(version_problem
                 "Package '${package_name}' found in version '${${package_name}_VERSION}' does not satisfy MINIMAL_VERSION ${minimal_version}."
             )
         endif()
-        message(
-            STATUS
-            "   Version ${${package_name}_VERSION} satisfies MINIMAL_VERSION ${minimal_version}"
-        )
+
+        if(version_problem)
+            message(${problem_severity} "${version_problem}")
+            if(NOT package_is_required)
+                set(${package_name}_FOUND FALSE)
+            endif()
+        else()
+            message(
+                STATUS
+                "   Version ${${package_name}_VERSION} satisfies MINIMAL_VERSION ${minimal_version}"
+            )
+        endif()
     endif()
 
     string(REPLACE ";" ", " package_variables_pp "${package_variables}")
@@ -2176,6 +2192,9 @@ The expected targets that were not imported are: ${unmatched_expected_targets_pp
     unset(module_dir)
     unset(minimal_version)
     unset(find_package_args)
+    unset(package_is_required)
+    unset(problem_severity)
+    unset(version_problem)
     unset(unmatched_expected_targets)
     unset(expected_target)
     unset(expected_targets_pp)
