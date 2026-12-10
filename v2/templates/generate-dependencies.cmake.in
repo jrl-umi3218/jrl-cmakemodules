@@ -127,6 +127,7 @@ foreach(ll IN LISTS all_interface_link_libraries)
     string(JSON package_targets GET "${package_json}" "package_targets")
     string(JSON expected_targets GET "${package_json}" "expected_targets")
     string(JSON module_file GET "${package_json}" "module_file")
+    string(JSON minimal_version GET "${package_json}" "minimal_version")
 
     # Collect missing EXPECTED_TARGETS by package dependency entry and emit one warning per entry.
     set(is_expected FALSE)
@@ -199,6 +200,21 @@ foreach(ll IN LISTS all_interface_link_libraries)
         )
         string(APPEND fd "endif()\n\n")
     endif()
+
+    # MINIMAL_VERSION guard
+    if(NOT "${minimal_version}" STREQUAL "")
+        string(APPEND fd "if(NOT ${package_name}_VERSION)\n")
+        string(
+            APPEND fd
+            "    message(FATAL_ERROR \"Package ${package_name} does not report its version (${package_name}_VERSION is not set), so MINIMAL_VERSION ${minimal_version} required by @PROJECT_NAME@ cannot be checked.\")\n"
+        )
+        string(APPEND fd "elseif(NOT ${package_name}_VERSION VERSION_GREATER_EQUAL ${minimal_version})\n")
+        string(
+            APPEND fd
+            "    message(FATAL_ERROR \"Package ${package_name} found in version \${${package_name}_VERSION} does not satisfy MINIMAL_VERSION ${minimal_version} required by @PROJECT_NAME@.\")\n"
+        )
+        string(APPEND fd "endif()\n\n")
+    endif()
 endforeach()
 
 # Emit warnings for missing EXPECTED_TARGETS entries, one per package dependency entry.
@@ -208,6 +224,7 @@ foreach(dep_idx IN LISTS missing_expected_dep_indices)
     string(JSON package_name GET "${package_json}" "package_name")
     string(JSON find_package_args GET "${package_json}" "find_package_args")
     string(JSON expected_targets GET "${package_json}" "expected_targets")
+    string(JSON minimal_version GET "${package_json}" "minimal_version")
 
     # Build the list of EXPECTED_TARGETS
     set(missing_targets "${missing_expected_targets_${dep_idx}}")
@@ -219,14 +236,20 @@ foreach(dep_idx IN LISTS missing_expected_dep_indices)
     string(REPLACE ";" " " suggested_expected_targets_pp "${suggested_expected_targets}")
     string(REPLACE ";" "' '" missing_targets_pp "${missing_targets}")
 
+    # Reconstruct MINIMAL_VERSION too, the suggested call must be valid as is.
+    set(minimal_version_arg "")
+    if(NOT "${minimal_version}" STREQUAL "")
+        set(minimal_version_arg " MINIMAL_VERSION ${minimal_version}")
+    endif()
+
     message(
         AUTHOR_WARNING
         "
 [@PROJECT_NAME@] Targets '${missing_targets_pp}' from package '${package_name}' are referenced in the INTERFACE_LINK_LIBRARIES of component '${component_name}', but are not declared in EXPECTED_TARGETS.
 To support superbuild configurations, please modify the call:
-    jrl_find_package(${find_package_args_pp})
+    jrl_find_package(${find_package_args_pp}${minimal_version_arg})
 To:
-    jrl_find_package(${find_package_args_pp} EXPECTED_TARGETS ${suggested_expected_targets_pp})
+    jrl_find_package(${find_package_args_pp}${minimal_version_arg} EXPECTED_TARGETS ${suggested_expected_targets_pp})
             "
     )
 endforeach()

@@ -110,6 +110,47 @@ jrl_test_case(
 )
 
 jrl_test_case(
+  NAME "MINIMAL_VERSION is stored"
+  CODE [[
+    set_property(GLOBAL PROPERTY _jrl_${PROJECT_NAME}_package_dependencies "")
+
+    jrl_export_dependency(
+      PACKAGE_NAME Catch2
+      FIND_PACKAGE_ARGS "Catch2;REQUIRED"
+      PACKAGE_TARGETS "Catch2::Catch2WithMain"
+      MINIMAL_VERSION 3
+    )
+
+    get_property(pd_json GLOBAL PROPERTY _jrl_${PROJECT_NAME}_package_dependencies)
+
+    string(JSON min_version GET "${pd_json}" "package_dependencies" 0 "minimal_version")
+    _jrl_check("${min_version}" STREQUAL "3")
+  ]]
+)
+
+jrl_test_case(
+  NAME "minimal_version key exists without MINIMAL_VERSION"
+  CODE [[
+    # generate-dependencies.cmake reads every key of the entry and string(JSON GET)
+    # on a missing key is an error, so the key must always be written.
+    set_property(GLOBAL PROPERTY _jrl_${PROJECT_NAME}_package_dependencies "")
+
+    jrl_export_dependency(
+      PACKAGE_NAME Catch2
+      FIND_PACKAGE_ARGS "Catch2;REQUIRED"
+      PACKAGE_TARGETS "Catch2::Catch2WithMain"
+    )
+
+    get_property(pd_json GLOBAL PROPERTY _jrl_${PROJECT_NAME}_package_dependencies)
+
+    string(JSON min_version GET "${pd_json}" "package_dependencies" 0 "minimal_version")
+    if(NOT min_version STREQUAL "")
+        message(FATAL_ERROR "Expected an empty minimal_version, got '${min_version}'")
+    endif()
+  ]]
+)
+
+jrl_test_case(
   NAME "Fatal error when PACKAGE_NAME is missing"
   CODE [[
     set(PROJECT_NAME test_project)
