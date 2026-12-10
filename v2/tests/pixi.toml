@@ -20,6 +20,7 @@ test_expected_targets_warn = { cmd = "pixi run test", cwd = "expected_targets_wa
 test_expected_targets_skip = { cmd = "pixi run test", cwd = "expected_targets_skip" }
 test_expected_targets_ok = { cmd = "pixi run test", cwd = "expected_targets_ok" }
 test_expected_targets_invalid = { cmd = "pixi run test", cwd = "expected_targets_invalid" }
+test_minimal_version = { cmd = "pixi run test", cwd = "minimal_version" }
 test_v1_api = { cmd = "pixi run test", cwd = "v1_api" }
 test_fetchcontent = { cmd = "pixi run test", cwd = "fetchcontent" }
 test_header_visibility = { cmd = "pixi run test", cwd = "header_visibility" }
@@ -46,6 +47,7 @@ test = { depends-on = [
     "test_expected_targets_skip",
     "test_expected_targets_ok",
     "test_expected_targets_invalid",
+    "test_minimal_version",
     "test_v1_api",
     "test_fetchcontent",
     "test_header_visibility",
