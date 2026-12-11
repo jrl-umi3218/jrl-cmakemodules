@@ -147,4 +147,3 @@ if(NOT TARGET PrivateStaticDep::PrivateStaticDep)
 else()
     message(DEBUG "            ==> Target PrivateStaticDep::PrivateStaticDep already exists, skipping find_dependency(PrivateStaticDep)")
 endif()
-
