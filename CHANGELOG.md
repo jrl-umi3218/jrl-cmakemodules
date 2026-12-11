@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+- v2: do not force `REQUIRED` and `QUIET` of `jrl_find_package()` on the generated `find_dependency()` calls
 - jrl_release: add support for `context.version` and `package.version` in conda `recipe.yaml`
 - pypa-metadata: Avoid `pypa-metadata.py` crash when the script is run a second time
 - v1: fix deprecation macro for gcc < 13.1 when used along __attribute__
