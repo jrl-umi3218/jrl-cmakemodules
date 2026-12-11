@@ -1,8 +1,8 @@
 /// Copyright 2025-2026 Inria. All rights reserved.
 #pragma once
 
-// Define a suffix which can be used to tag a type, a function or a a
-// variable as deprecated (i.e. it will emit a warning when using it).
+// Define a suffix or attribute which can be used to tag a type, a function,
+// or a variable as deprecated (so the compiler emits a warning on use).
 //
 // Tagging a function as deprecated:
 //  void foo () @JRL_LIBRARY_NAME_UPPERCASE@_DEPRECATED;
@@ -14,25 +14,33 @@
 // Tagging a variable as deprecated:
 //  int a @JRL_LIBRARY_NAME_UPPERCASE@_DEPRECATED = 0;
 //
-// The use of a macro is required as this is /not/ a standardized
-// feature of C++ language or preprocessor, even if most of the
-// compilers support it.
-#if defined(__cplusplus) && (__cplusplus >= 201402L)
+// GCC versions before 13.1 can reject [[deprecated]] when it is combined
+// with GNU attributes on a derived class. Use the GNU spelling there.
+#if defined(__GNUC__) && !defined(__clang__)
+# if (__GNUC__ * 10000 + __GNUC_MINOR__ * 100 + __GNUC_PATCHLEVEL__) >= 130100 && defined(__cplusplus) && (__cplusplus >= 201402L)
+#  define @JRL_LIBRARY_NAME_UPPERCASE@_DEPRECATED [[deprecated]]
+#  define @JRL_LIBRARY_NAME_UPPERCASE@_DEPRECATED_MESSAGE(message) [[deprecated(#message)]]
+# else
+#  define @JRL_LIBRARY_NAME_UPPERCASE@_DEPRECATED __attribute__ ((deprecated))
+#  define @JRL_LIBRARY_NAME_UPPERCASE@_DEPRECATED_MESSAGE(message) __attribute__ (( deprecated(#message) ))
+# endif
+#elif defined(__clang__) && defined(__cplusplus) && (__cplusplus >= 201402L)
 # define @JRL_LIBRARY_NAME_UPPERCASE@_DEPRECATED [[deprecated]]
 # define @JRL_LIBRARY_NAME_UPPERCASE@_DEPRECATED_MESSAGE(message) [[deprecated(#message)]]
-#elif defined(__GNUC__) || defined(__clang__)
+#elif defined(__clang__)
 # define @JRL_LIBRARY_NAME_UPPERCASE@_DEPRECATED __attribute__ ((deprecated))
 # define @JRL_LIBRARY_NAME_UPPERCASE@_DEPRECATED_MESSAGE(message) __attribute__ (( deprecated(#message) ))
+#elif defined(__cplusplus) && (__cplusplus >= 201402L)
+# define @JRL_LIBRARY_NAME_UPPERCASE@_DEPRECATED [[deprecated]]
+# define @JRL_LIBRARY_NAME_UPPERCASE@_DEPRECATED_MESSAGE(message) [[deprecated(#message)]]
+#elif defined(_MSC_VER) && !defined(__INTEL_COMPILER)
+# define @JRL_LIBRARY_NAME_UPPERCASE@_DEPRECATED __declspec (deprecated)
+# define @JRL_LIBRARY_NAME_UPPERCASE@_DEPRECATED_MESSAGE(message) __declspec ( deprecated(#message) )
 #else
-# if defined(_MSC_VER) && !defined(__INTEL_COMPILER)
-#  define @JRL_LIBRARY_NAME_UPPERCASE@_DEPRECATED __declspec (deprecated)
-#  define @JRL_LIBRARY_NAME_UPPERCASE@_DEPRECATED_MESSAGE(message) __declspec ( deprecated(#message) )
-# else
-/ If the compiler is not recognized, drop the feature.
-#  define @JRL_LIBRARY_NAME_UPPERCASE@_DEPRECATED /* nothing */
-#  define @JRL_LIBRARY_NAME_UPPERCASE@_DEPRECATED_MESSAGE(message)
-# endif // __MSVC__
-#endif // __cplusplus
+// If the compiler is not recognized, drop the feature.
+# define @JRL_LIBRARY_NAME_UPPERCASE@_DEPRECATED /* nothing */
+# define @JRL_LIBRARY_NAME_UPPERCASE@_DEPRECATED_MESSAGE(message)
+#endif
 
 #if defined(__GNUC__) || defined(__clang__)
 # ifndef @JRL_LIBRARY_NAME_UPPERCASE@_PRAGMA
