@@ -13,8 +13,14 @@ list(APPEND CMAKE_PREFIX_PATH "${fake_packages_dir}")
 # Writes a config file for a package providing <name>::<name>, then imports it through
 # jrl_find_package(), which records it as a dependency of the project.
 # No Find<name>.cmake exists, so find_package() falls back to config mode on its own: the
-# recorded arguments stay '<name> REQUIRED' and no find module has to be reinstalled.
+# recorded arguments stay '<name> <flags>' and no find module has to be reinstalled.
+# The flags are those of the find_package() call, REQUIRED by default.
 macro(fpbi_find_fake_package name)
+    if(ARGC EQUAL 1)
+        set(find_flags REQUIRED)
+    else()
+        set(find_flags ${ARGN})
+    endif()
     file(
         WRITE "${fake_packages_dir}/${name}/share/cmake/${name}/${name}Config.cmake"
         "set(${name}_FOUND TRUE)
@@ -23,10 +29,11 @@ if(NOT TARGET ${name}::${name})
 endif()
 "
     )
-    jrl_find_package(${name} REQUIRED EXPECTED_TARGETS ${name}::${name})
+    jrl_find_package(${name} ${find_flags} EXPECTED_TARGETS ${name}::${name})
 endmacro()
 
 fpbi_find_fake_package(PublicDep)
+fpbi_find_fake_package(QuietDep QUIET)
 fpbi_find_fake_package(BuildOnlyDep)
 fpbi_find_fake_package(InstallOnlyDep)
 fpbi_find_fake_package(CondOnDep)
@@ -51,6 +58,7 @@ fpbi_find_fake_package(CompilerIdDep)
 fpbi_find_fake_package(WholeArchiveDep)
 fpbi_find_fake_package(WholeArchiveDep2)
 fpbi_find_fake_package(BuildOnlyWholeArchiveDep)
+fpbi_find_fake_package(ComponentDep COMPONENTS a b)
 
 add_library(fpbi INTERFACE)
 
@@ -61,6 +69,7 @@ target_link_libraries(
     INTERFACE
         # Always linked.
         PublicDep::PublicDep
+        QuietDep::QuietDep
         # Build tree only.
         $<BUILD_INTERFACE:BuildOnlyDep::BuildOnlyDep>
         # Installed package only.
@@ -89,6 +98,7 @@ target_link_libraries(
         # A link feature. Its first parameter names the feature, the others are libraries.
         "$<LINK_LIBRARY:WHOLE_ARCHIVE,WholeArchiveDep::WholeArchiveDep,WholeArchiveDep2::WholeArchiveDep2>"
         $<BUILD_INTERFACE:"$<LINK_LIBRARY:WHOLE_ARCHIVE,BuildOnlyWholeArchiveDep::BuildOnlyWholeArchiveDep>">
+        ComponentDep::ComponentDep
 )
 
 # Generator expressions can be spread over several lines. Unquoted, the line breaks become

@@ -180,6 +180,9 @@ foreach(ll IN LISTS all_interface_link_libraries)
         endif()
     endif()
 
+    # REQUIRED and QUIET are the author's own choice: find_dependency() applies them following
+    # the consumer's find_package() call, they must not be forced by the exported package.
+    list(REMOVE_ITEM find_package_args "REQUIRED" "QUIET")
     string(REPLACE ";" " " find_package_args "${find_package_args}")
 
     # Handling find_dependency logic
