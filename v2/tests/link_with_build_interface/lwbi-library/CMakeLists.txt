@@ -7,17 +7,24 @@ jrl_configure_defaults()
 
 # Declares <name>::<name> as an imported target and registers it as a package dependency,
 # so that a find_dependency(<name>) is expected whenever a consumer links it.
+# The extra arguments are the flags of the find_package() call, REQUIRED by default.
 function(lwbi_declare_dependency name)
+    if(ARGC EQUAL 1)
+        set(find_flags REQUIRED)
+    else()
+        set(find_flags ${ARGN})
+    endif()
     add_library(${name}::${name} INTERFACE IMPORTED GLOBAL)
     jrl_export_dependency(
         PACKAGE_NAME ${name}
-        FIND_PACKAGE_ARGS "${name};REQUIRED"
+        FIND_PACKAGE_ARGS "${name};${find_flags}"
         PACKAGE_TARGETS "${name}::${name}"
         EXPECTED_TARGETS "${name}::${name}"
     )
 endfunction()
 
 lwbi_declare_dependency(PublicDep)
+lwbi_declare_dependency(QuietDep QUIET)
 lwbi_declare_dependency(BuildOnlyDep)
 lwbi_declare_dependency(InstallOnlyDep)
 lwbi_declare_dependency(CondOnDep)
@@ -52,6 +59,7 @@ target_link_libraries(
     INTERFACE
         # Always linked.
         PublicDep::PublicDep
+        QuietDep::QuietDep
         # Build tree only.
         $<BUILD_INTERFACE:BuildOnlyDep::BuildOnlyDep>
         # Installed package only.

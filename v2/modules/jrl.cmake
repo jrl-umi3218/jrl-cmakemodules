@@ -1888,7 +1888,7 @@ jrl_export_dependency(
 # `<project_name>Config.cmake` file:
 
 if(NOT TARGET MyLib::MyLib)
-    find_dependency(MyLib REQUIRED)
+    find_dependency(MyLib)
 endif()
 ```
 #]============================================================================]
