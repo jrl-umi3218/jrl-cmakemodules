@@ -6,6 +6,7 @@ message(STATUS "${DEPENDENCIES_FILE}:\n${content}")
 # Dependencies a consumer of the installed package links, and must therefore find.
 set(expected
     PublicDep
+    QuietDep
     InstallOnlyDep
     CondOnDep
     InstallOnlyCondDep
@@ -41,7 +42,7 @@ set(unexpected
 set(errors "")
 
 foreach(dep IN LISTS expected)
-    string(FIND "${content}" "find_dependency(${dep} " found)
+    string(FIND "${content}" "find_dependency(${dep}" found)
     if(found LESS 0)
         list(APPEND errors "  - ${dep} is linked by a consumer but was not exported")
     endif()
