@@ -74,7 +74,7 @@ class CommentToConstVisitor(idlvisitor.AstVisitor):
                             break
                         line = fp.readline()
                         texts.append("           \t" + line)
-        except Exception:
+        except Exception:  # noqa: BLE001, S110
             pass
         if len(texts) == 0:
             return None

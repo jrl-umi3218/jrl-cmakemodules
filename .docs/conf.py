@@ -52,7 +52,7 @@ class IfMode(Directive):
     required_arguments = 1
     optional_arguments = 0
     final_argument_whitespace = True
-    option_spec = {}
+    option_spec = {}  # noqa: RUF012
 
     def run(self):
         cm = self.state.document.settings.env.config.currentmode
@@ -158,7 +158,7 @@ try:
         "display_version": False,
         "navigation_depth": 3,
     }
-except Exception:
+except Exception:  # noqa: BLE001
     html_theme_path = []
 
 # The name for this set of Sphinx documents.  If None, it defaults to

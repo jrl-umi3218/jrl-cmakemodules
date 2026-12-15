@@ -34,7 +34,7 @@ if __name__ == "__main__":
         except AssertionError as e:
             print(f"FAIL: {test.__name__}: {e}")
             failed += 1
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             print(f"ERROR: {test.__name__}: {e}")
             failed += 1
     if failed:

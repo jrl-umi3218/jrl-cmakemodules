@@ -103,7 +103,7 @@ config = pkg_config()
 def cxx_standard(value):
     try:
         return int(value)
-    except Exception:
+    except Exception:  # noqa: BLE001
         return 0
 
 

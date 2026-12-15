@@ -140,7 +140,7 @@ class CMakeModule(Directive):
     required_arguments = 1
     optional_arguments = 0
     final_argument_whitespace = True
-    option_spec = {"encoding": directives.encoding}
+    option_spec = {"encoding": directives.encoding}  # noqa: RUF012
 
     def __init__(self, *args, **keys):
         self.re_start = re.compile(r"^#\[(?P<eq>=*)\[\.rst:$")
@@ -261,7 +261,7 @@ class CMakeTransform(Transform):
         if title is None:
             fname = os.path.join(env.srcdir, docname + ".rst")
             try:
-                f = open(fname, "r", encoding=settings.input_encoding)
+                f = open(fname, "r", encoding=settings.input_encoding)  # noqa: SIM115
             except OSError:
                 title = False
             else:
@@ -345,7 +345,7 @@ class CMakeObject(ObjectDescription):
 
 
 class CMakeGenexObject(CMakeObject):
-    option_spec = {
+    option_spec = {  # noqa: RUF012
         "target": directives.unchanged,
     }
 
@@ -373,12 +373,12 @@ class CMakeSignatureObject(CMakeObject):
     BREAK_SMART = "smart"
     BREAK_VERBATIM = "verbatim"
 
-    BREAK_CHOICES = {BREAK_ALL, BREAK_SMART, BREAK_VERBATIM}
+    BREAK_CHOICES = {BREAK_ALL, BREAK_SMART, BREAK_VERBATIM}  # noqa: RUF012
 
     def break_option(argument):
         return directives.choice(argument, CMakeSignatureObject.BREAK_CHOICES)
 
-    option_spec = {
+    option_spec = {  # noqa: RUF012
         "target": directives.unchanged,
         "break": break_option,
     }
@@ -544,7 +544,7 @@ class CMakeReferenceRole:
 class CMakeCRefRole(CMakeReferenceRole[ReferenceRole]):
     nodeclass: type[Element] = nodes.reference
     innernodeclass: type[TextElement] = nodes.literal
-    classes: list[str] = ["cmake", "literal"]
+    classes: list[str] = ["cmake", "literal"]  # noqa: RUF012
 
     def run(self) -> tuple[list[Node], list[system_message]]:
         refnode = self.nodeclass(self.rawtext)
@@ -649,7 +649,7 @@ class CMakeDomain(Domain):
 
     name = "cmake"
     label = "CMake"
-    object_types = {
+    object_types = {  # noqa: RUF012
         "command": ObjType("command", "command"),
         "cpack_gen": ObjType("cpack_gen", "cpack_gen"),
         "envvar": ObjType("envvar", "envvar"),
@@ -668,7 +668,7 @@ class CMakeDomain(Domain):
         "prop_tgt": ObjType("prop_tgt", "prop_tgt"),
         "manual": ObjType("manual", "manual"),
     }
-    directives = {
+    directives = {  # noqa: RUF012
         "command": CMakeObject,
         "envvar": CMakeObject,
         "genex": CMakeGenexObject,
@@ -676,7 +676,7 @@ class CMakeDomain(Domain):
         "variable": CMakeObject,
         # Other `object_types` cannot be created except by the `CMakeTransform`
     }
-    roles = {
+    roles = {  # noqa: RUF012
         "cref": CMakeCRefRole(),
         "command": CMakeXRefRole(fix_parens=True, lowercase=True),
         "cpack_gen": CMakeXRefRole(),
@@ -696,7 +696,7 @@ class CMakeDomain(Domain):
         "prop_tgt": CMakeXRefRole(),
         "manual": CMakeXRefRole(),
     }
-    initial_data = {
+    initial_data = {  # noqa: RUF012
         "objects": {},  # fullname -> ObjectEntry
     }
 

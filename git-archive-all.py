@@ -160,7 +160,7 @@ class GitArchiver:
                 else:
                     t_mode = f"w:{output_format}"
 
-                archive = tarfile.open(path.abspath(output_path), t_mode)
+                archive = tarfile.open(path.abspath(output_path), t_mode)  # noqa: SIM115
 
                 def add_file(file_path, arcname):
                     archive.add(file_path, arcname)
@@ -227,7 +227,7 @@ class GitArchiver:
                 "git config --get core.attributesfile", repo_abspath
             ).rstrip()
             exclude_patterns[()] = read_attributes(global_attributes_abspath)
-        except Exception:
+        except Exception:  # noqa: BLE001, S110
             # And it's valid to not have them.
             pass
 
@@ -580,7 +580,7 @@ def main():
             options.prefix, options.exclude, options.force_sub, options.extra
         )
         archiver.create(output_file_path, options.dry_run)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         parser.exit(2, f"{e}\n")
 
     sys.exit(0)

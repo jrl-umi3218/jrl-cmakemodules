@@ -414,7 +414,7 @@ class CMakeListsVersionExtractor(VersionExtractor):
             if project_version:
                 return project_version
 
-        except Exception:  # noqa: S110
+        except Exception:  # noqa: BLE001, S110
             pass  # cmake-parser failed, fall back to regex
 
         return self._get_version_regex(content)
@@ -543,7 +543,7 @@ class DebianChangelogVersionExtractor(VersionExtractor):
         # Grab the raw full version string to parse its suffix before reading full file
         try:
             current_full_version = self._get_raw_full_version()
-        except Exception:
+        except Exception:  # noqa: BLE001
             current_full_version = ""
 
         with open(self.file_path, "r", encoding="utf-8") as f:
@@ -929,7 +929,7 @@ def collect_versions(
                 versions.add(check.get_version())
             except VersionNotPresent:
                 pass  # file exists but has no version configured; skip
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append(f"{check.label}: {e}")
     return versions, errors
 
@@ -1547,7 +1547,7 @@ def handle_check_version(checks: list[VersionExtractor], args) -> bool:
             except VersionNotPresent as e:
                 result["status"] = "Warning"
                 result["message"] = str(e)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 result["status"] = "Error"
                 result["message"] = str(e)
                 errors = True
@@ -1688,7 +1688,7 @@ def perform_version_updates(
                         old_version = check.get_version()
                     except VersionNotPresent:
                         continue
-                    except Exception:
+                    except Exception:  # noqa: BLE001
                         old_version = "?"
                     check.update_version(target_version)
                     dry_run_rows.append((check.label, old_version, target_version))
@@ -1703,7 +1703,7 @@ def perform_version_updates(
                     updated_file_paths.append(str(check.file_path))
             except VersionNotPresent:
                 pass  # file exists but has no version configured; skip
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 console.print(
                     f"[{STYLE_ERROR}]Failed to update {check.label}: {e}[/{STYLE_ERROR}]"
                 )
@@ -1938,7 +1938,7 @@ def main():
                     f"[{STYLE_ERROR}]Invalid SemVer '{args.update_version}'. strict X.Y.Z required.[/{STYLE_ERROR}]"
                 )
                 sys.exit(1)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             console.print(
                 f"[{STYLE_ERROR}]Error validating version: {e}[/{STYLE_ERROR}]"
             )
