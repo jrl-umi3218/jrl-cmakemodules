@@ -160,10 +160,13 @@ extensions = cythonize(extensions)
 
 packages = [p.split(".")[0] for p in ["@CYTHON_BINDINGS_MODULES@"]]
 package_data = {
-    p: [x.replace(p + "/", "") for x in filter(
-                lambda x: x.startswith(p + "/"),
-                ["@CYTHON_BINDINGS_EXPORT_SOURCES@"],
-            )]
+    p: [
+        x.replace(p + "/", "")
+        for x in filter(
+            lambda x: x.startswith(p + "/"),
+            ["@CYTHON_BINDINGS_EXPORT_SOURCES@"],
+        )
+    ]
     for p in packages
 }
 

@@ -624,7 +624,7 @@ class ChangelogVersionExtractor(VersionExtractor):
         with open(self.file_path, "r", encoding="utf-8") as f:
             content = f.read()
 
-        today = datetime.date.today().isoformat()
+        today = datetime.date.today().isoformat()  # noqa: DTZ011
 
         # Insert new release section
 
@@ -1279,7 +1279,7 @@ def gh_release(
     if changelog.is_file():
         notes = changelog.read_text().split("\n## ")
         if len(notes) >= 3:  # 0: header, 1: unreleased, 2: latest
-            today = datetime.date.today().isoformat()
+            today = datetime.date.today().isoformat()  # noqa: DTZ011
             call = [
                 *call,
                 "--notes",

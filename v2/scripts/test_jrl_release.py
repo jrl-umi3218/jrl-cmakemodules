@@ -1194,7 +1194,7 @@ def test_changelog_extractor_update_version(sample_changelog, capsys):
     extractor.update_version("1.1.0")
 
     content = sample_changelog.read_text(encoding="utf-8")
-    today = date.today().isoformat()
+    today = date.today().isoformat()  # noqa: DTZ011
 
     # Should have both Unreleased and new version
     assert "## [Unreleased]" in content
