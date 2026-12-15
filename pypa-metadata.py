@@ -7,9 +7,9 @@ ref. https://packaging.python.org/en/latest/specifications/recording-installed-p
 
 from argparse import ArgumentParser
 from pathlib import Path
+from tomllib import load
 
 from pyproject_metadata import StandardMetadata
-from tomllib import load
 
 parser = ArgumentParser()
 parser.add_argument("pyproject", type=Path, help="Path to source pyproject.toml")
