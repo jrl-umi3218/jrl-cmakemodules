@@ -210,7 +210,8 @@ class GitArchiver:
         def read_attributes(attributes_abspath):
             patterns = []
             if path.isfile(attributes_abspath):
-                attributes = open(attributes_abspath, "r").readlines()
+                with open(attributes_abspath, "r") as f:
+                    attributes = f.readlines()
                 patterns = []
                 for line in attributes:
                     tokens = line.strip().split()
@@ -468,9 +469,7 @@ class GitArchiver:
         )
 
         if p.returncode:
-            raise CalledProcessError(
-                returncode=p.returncode, cmd=cmd, output=output
-            )
+            raise CalledProcessError(returncode=p.returncode, cmd=cmd, output=output)
 
         return output
 

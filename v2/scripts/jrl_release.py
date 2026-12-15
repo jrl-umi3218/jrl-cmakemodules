@@ -414,7 +414,7 @@ class CMakeListsVersionExtractor(VersionExtractor):
             if project_version:
                 return project_version
 
-        except Exception:
+        except Exception:  # noqa: S110
             pass  # cmake-parser failed, fall back to regex
 
         return self._get_version_regex(content)
@@ -679,6 +679,7 @@ def git_ignored_abs_dirs(repo_dir: Path) -> set:
                 "--directory",
                 "-z",
             ],
+            check=False,
             cwd=repo_dir,
             capture_output=True,
             text=True,
@@ -724,6 +725,7 @@ def drop_git_ignored(root_dir: Path, paths: list[Path]) -> list[Path]:
         try:
             result = subprocess.run(
                 ["git", "check-ignore", "-z", "--stdin"],
+                check=False,
                 cwd=top_path,
                 input="\0".join(rel) + "\0",
                 capture_output=True,
@@ -1080,6 +1082,7 @@ def run_git_command(args: list[str], cwd: Path) -> tuple[bool, str]:
     try:
         result = subprocess.run(
             ["git"] + args,
+            check=False,
             cwd=cwd,
             capture_output=True,
             text=True,
@@ -1245,7 +1248,9 @@ def git_archive(
             archive_name,
         ]
         console.print(f"[{STYLE_MUTED}]$ {' '.join(call)}")
-        result = subprocess.run(call, cwd=root_dir, capture_output=True, text=True)
+        result = subprocess.run(
+            call, check=False, cwd=root_dir, capture_output=True, text=True
+        )
         if result.returncode != 0:
             console.print(
                 f"[{STYLE_ERROR}]Failed to sign archive: {result.stderr}[/{STYLE_ERROR}]"
@@ -1301,7 +1306,9 @@ def gh_release(
 
     console.print(f"[{STYLE_MUTED}]$ {print_call}")
     try:
-        result = subprocess.run(call, cwd=root_dir, capture_output=True, text=True)
+        result = subprocess.run(
+            call, check=False, cwd=root_dir, capture_output=True, text=True
+        )
         if result.returncode != 0:
             return False, result.stderr.strip()
         return True, result.stdout.strip()
@@ -1342,6 +1349,7 @@ def update_lock_file(
     try:
         result = subprocess.run(
             command,
+            check=False,
             cwd=root_dir,
             timeout=60,
         )
@@ -1610,11 +1618,14 @@ def handle_check_version(checks: list[VersionExtractor], args) -> bool:
             errors = True
         else:
             tag_version = args.check_tag.lstrip("v")
-            if consensus_version and consensus_version != "MISMATCH":
-                if consensus_version != tag_version:
-                    tag_check_failed = True
-                    tag_format_is_valid = True
-                    errors = True
+            if (
+                consensus_version
+                and consensus_version != "MISMATCH"
+                and consensus_version != tag_version
+            ):
+                tag_check_failed = True
+                tag_format_is_valid = True
+                errors = True
 
     if errors:
         if len(versions_found) > 1:
