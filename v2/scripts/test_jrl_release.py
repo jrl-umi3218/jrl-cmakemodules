@@ -580,7 +580,7 @@ def test_update_lock_file_cargo(tmp_path, mocker):
 
     assert path == str(tmp_path / "Cargo.lock")
     mock_run.assert_called_once_with(
-        ["cargo", "update", "--workspace"], cwd=tmp_path, timeout=60
+        ["cargo", "update", "--workspace"], check=False, cwd=tmp_path, timeout=60
     )
 
 
