@@ -361,7 +361,7 @@ class ConanfileVersionExtractor(VersionExtractor):
         content = self.file_path.read_text()
         if not pattern.search(content):
             raise VersionNotPresent(f"Version not found in {self.name}")
-        new_content, count = pattern.subn(
+        new_content, _count = pattern.subn(
             lambda m: f"{m.group(1)}{new_version}{m.group(3)}", content, count=1
         )
         self.file_path.write_text(new_content)
@@ -1548,7 +1548,7 @@ def handle_check_version(checks: list[VersionExtractor], args) -> bool:
 
     consensus_version = None
     if len(versions_found) == 1:
-        consensus_version = list(versions_found)[0]
+        consensus_version = next(iter(versions_found))
     elif len(versions_found) > 1:
         errors = True
         consensus_version = "MISMATCH"

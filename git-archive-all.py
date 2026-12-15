@@ -131,7 +131,7 @@ class GitArchiver:
         @type output_format: str
         """
         if output_format is None:
-            file_name, file_ext = path.splitext(output_path)
+            _file_name, file_ext = path.splitext(output_path)
             output_format = file_ext[len(extsep) :].lower()
             self.LOG.debug(
                 f"Output format is not explicitly set, determined format is {output_format}."
@@ -430,13 +430,12 @@ class GitArchiver:
 
         if not path.commonprefix([repo_abspath, abspath]):
             raise ValueError(
-                'abspath ("%s") MUST have common prefix with repo_abspath ("%s")'
-                % (abspath, repo_abspath)
+                f'abspath ("{abspath}") MUST have common prefix with repo_abspath ("{repo_abspath}")'
             )
 
         components = []
 
-        while not abspath == repo_abspath:
+        while abspath != repo_abspath:
             abspath, tail = path.split(abspath)
 
             if tail:
@@ -469,12 +468,9 @@ class GitArchiver:
         )
 
         if p.returncode:
-            if sys.version_info > (2, 6):
-                raise CalledProcessError(
-                    returncode=p.returncode, cmd=cmd, output=output
-                )
-            else:
-                raise CalledProcessError(returncode=p.returncode, cmd=cmd)
+            raise CalledProcessError(
+                returncode=p.returncode, cmd=cmd, output=output
+            )
 
         return output
 

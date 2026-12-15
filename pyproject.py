@@ -3,12 +3,12 @@ import sys
 
 try:
     import tomlkit
-except ImportError as e:
+except ImportError:
     print(
         "tomlkit not found. Please make sure to install the package.\n"
         "If it is already installed, make sure that it is included in the search path."
     )
-    raise e
+    raise
 
 
 def update_pyproject_version(version):
@@ -27,4 +27,4 @@ if __name__ == "__main__":
         update_pyproject_version(sys.argv[1])
     else:
         print("you must provide the version as argument.")
-        exit(1)
+        sys.exit(1)

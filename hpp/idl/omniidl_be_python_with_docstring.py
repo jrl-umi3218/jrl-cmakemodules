@@ -112,14 +112,14 @@ class CommentToConstVisitor(idlvisitor.AstVisitor):
             elif isinstance(parent, idlast.AST):
                 parent._AST__declarations.append(const)
             else:
-                print("%s:%s: warning: doc ignored" % (node.file(), node.line()))
+                print(f"{node.file()}:{node.line()}: warning: doc ignored")
 
     def visitAST(self, node):
         for n in node.declarations():
             if not output_inline and not n.mainFile():
                 continue
 
-            if isinstance(n, idlast.Module) or isinstance(n, idlast.Interface):
+            if isinstance(n, (idlast.Module, idlast.Interface)):
                 self._addDoc(node, n)
                 n.accept(self)
 
@@ -128,7 +128,7 @@ class CommentToConstVisitor(idlvisitor.AstVisitor):
             if not output_inline and not n.mainFile():
                 continue
 
-            if isinstance(n, idlast.Module) or isinstance(n, idlast.Interface):
+            if isinstance(n, (idlast.Module, idlast.Interface)):
                 self._addDoc(node, n)
                 n.accept(self)
 

@@ -152,7 +152,7 @@ class CMakeModule(Directive):
             raise self.warning(f"{self.name!r} directive disabled.")
 
         env = self.state.document.settings.env
-        rel_path, path = env.relfn2path(self.arguments[0])
+        _rel_path, path = env.relfn2path(self.arguments[0])
         path = os.path.normpath(path)
         encoding = self.options.get("encoding", settings.input_encoding)
         e_handler = settings.input_encoding_error_handler
@@ -281,7 +281,7 @@ class CMakeTransform(Transform):
         env = self.document.settings.env
 
         # Treat some documents as cmake domain objects.
-        objtype, sep, tail = env.docname.partition("/")
+        objtype, _sep, tail = env.docname.partition("/")
         make_index_entry = _cmake_index_objs.get(objtype)
         if make_index_entry:
             title = self.parse_title(env.docname)
@@ -616,7 +616,7 @@ class CMakeXRefTransform(Transform):
         # Find CMake cross-reference nodes and add index and target
         # nodes for them.
         for ref in self._document_findall_as_list(addnodes.pending_xref):
-            if not ref["refdomain"] == "cmake":
+            if ref["refdomain"] != "cmake":
                 continue
 
             objtype = ref["reftype"]
