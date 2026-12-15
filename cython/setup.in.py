@@ -163,7 +163,7 @@ extensions = cythonize(extensions)
 
 packages = [p.split(".")[0] for p in "@CYTHON_BINDINGS_MODULES@".split(";")]  # noqa: SIM905
 package_data = {
-    p: list(
+    p: list(  # noqa: C417
         map(
             lambda x: x.replace(p + "/", ""),
             filter(
