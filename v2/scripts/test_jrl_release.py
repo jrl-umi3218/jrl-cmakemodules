@@ -23,14 +23,14 @@ Run with:
     uv run test_jrl_release.py -k test_xml   # Run specific tests
 """
 
-import sys
-import re
-import json
-import subprocess
 import argparse
-from pathlib import Path
-from io import StringIO
+import json
+import re
+import subprocess
+import sys
 from datetime import date
+from io import StringIO
+from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
@@ -39,7 +39,6 @@ from rich.console import Console
 # Import the module under test
 sys.path.insert(0, str(Path(__file__).parent))
 import jrl_release as release
-
 
 # ============================================================================
 # FIXTURES

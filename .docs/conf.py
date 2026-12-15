@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #
 # Shared CMake submodule documentation build configuration file, created by
 # sphinx-quickstart on Wed Sep 27 13:16:53 2017.
@@ -12,11 +11,11 @@
 # All configuration values have a default; values that are commented out
 # serve to show the default.
 
-import sys
 import os
+import sys
 
-from docutils.parsers.rst import Directive
 from docutils import nodes
+from docutils.parsers.rst import Directive
 from sphinx.util.nodes import set_source_info
 
 # If extensions (or modules to document with autodoc) are in another directory,

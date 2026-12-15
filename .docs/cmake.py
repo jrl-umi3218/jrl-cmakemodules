@@ -6,7 +6,7 @@
 import os
 import re
 from dataclasses import dataclass
-from typing import Any, List, Tuple, Type, cast
+from typing import Any, cast
 
 import sphinx
 
@@ -17,14 +17,14 @@ if sphinx.version_info >= (2,):
     from docutils.parsers.rst import Directive, directives
     from docutils.transforms import Transform
     from docutils.utils.code_analyzer import Lexer, LexerError
-
-    from sphinx import addnodes
     from sphinx.directives import ObjectDescription, nl_escape_re
     from sphinx.domains import Domain, ObjType
     from sphinx.roles import XRefRole
     from sphinx.util import logging, ws_re
     from sphinx.util.docutils import ReferenceRole
     from sphinx.util.nodes import make_refnode
+
+    from sphinx import addnodes
 else:
     # Sphinx 2.x is required.
     assert sphinx.version_info >= (2,)
@@ -46,7 +46,7 @@ else:
 # - manual/cmake-buildsystem.7.html
 #     (with nested $<..>; relative and absolute paths, "::")
 
-from pygments.lexer import bygroups  # noqa I100
+from pygments.lexer import bygroups
 from pygments.lexers import CMakeLexer
 from pygments.token import (
     Comment,
@@ -167,7 +167,7 @@ class CMakeModule(Directive):
                 f"Cannot encode input file path {path!r} (wrong locale?)."
             )
             raise self.severe(msg)
-        except IOError as error:
+        except OSError as error:
             msg = f"Problems with {self.name!r} directive path:\n{error}."
             raise self.severe(msg)
         raw_lines = f.read().splitlines()
@@ -262,7 +262,7 @@ class CMakeTransform(Transform):
             fname = os.path.join(env.srcdir, docname + ".rst")
             try:
                 f = open(fname, "r", encoding=settings.input_encoding)
-            except IOError:
+            except OSError:
                 title = False
             else:
                 for line in f:
@@ -420,7 +420,7 @@ class CMakeSignatureObject(CMakeObject):
         self.break_style = CMakeSignatureObject.BREAK_SMART
         super().__init__(*args, **kwargs)
 
-    def get_signatures(self) -> List[str]:
+    def get_signatures(self) -> list[str]:
         content = nl_escape_re.sub("", self.arguments[0])
         lines = sig_end_re.split(content)
 
@@ -534,7 +534,7 @@ class CMakeReferenceRole:
         class Class(parent):
             def __call__(
                 self, name: str, rawtext: str, text: str, *args, **kwargs
-            ) -> Tuple[List[Node], List[system_message]]:
+            ) -> tuple[list[Node], list[system_message]]:
                 text = CMakeReferenceRole._escape_angle_brackets(text)
                 return super().__call__(name, rawtext, text, *args, **kwargs)
 
@@ -542,11 +542,11 @@ class CMakeReferenceRole:
 
 
 class CMakeCRefRole(CMakeReferenceRole[ReferenceRole]):
-    nodeclass: Type[Element] = nodes.reference
-    innernodeclass: Type[TextElement] = nodes.literal
-    classes: List[str] = ["cmake", "literal"]
+    nodeclass: type[Element] = nodes.reference
+    innernodeclass: type[TextElement] = nodes.literal
+    classes: list[str] = ["cmake", "literal"]
 
-    def run(self) -> Tuple[List[Node], List[system_message]]:
+    def run(self) -> tuple[list[Node], list[system_message]]:
         refnode = self.nodeclass(self.rawtext)
         self.set_source_info(refnode)
 

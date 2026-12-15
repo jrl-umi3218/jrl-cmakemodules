@@ -25,21 +25,19 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 
-from __future__ import print_function
-from __future__ import unicode_literals
 
 import logging
-from os import extsep, path, readlink, curdir
-from subprocess import CalledProcessError, Popen, PIPE
+import re
 import sys
 import tarfile
-from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
-import re
+from os import curdir, extsep, path, readlink
+from subprocess import PIPE, CalledProcessError, Popen
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 __version__ = "1.17"
 
 
-class GitArchiver(object):
+class GitArchiver:
     """
     GitArchiver
 
@@ -105,9 +103,7 @@ class GitArchiver(object):
                 ).rstrip()
             )
         except CalledProcessError:
-            raise ValueError(
-                "{0} is not part of a git repository".format(main_repo_abspath)
-            )
+            raise ValueError(f"{main_repo_abspath} is not part of a git repository")
 
         self.prefix = prefix
         self.exclude = exclude
@@ -138,9 +134,7 @@ class GitArchiver(object):
             file_name, file_ext = path.splitext(output_path)
             output_format = file_ext[len(extsep) :].lower()
             self.LOG.debug(
-                "Output format is not explicitly set, determined format is {0}.".format(
-                    output_format
-                )
+                f"Output format is not explicitly set, determined format is {output_format}."
             )
 
         if not dry_run:
@@ -164,7 +158,7 @@ class GitArchiver(object):
                 elif output_format == "txz":
                     t_mode = "w:xz"
                 else:
-                    t_mode = "w:{0}".format(output_format)
+                    t_mode = f"w:{output_format}"
 
                 archive = tarfile.open(path.abspath(output_path), t_mode)
 
@@ -172,17 +166,17 @@ class GitArchiver(object):
                     archive.add(file_path, arcname)
 
             else:
-                raise RuntimeError("unknown format: {0}".format(output_format))
+                raise RuntimeError(f"unknown format: {output_format}")
 
             def archiver(file_path, arcname):
-                self.LOG.debug("Compressing {0} => {1}...".format(file_path, arcname))
+                self.LOG.debug(f"Compressing {file_path} => {arcname}...")
                 add_file(file_path, arcname)
 
         else:
             archive = None
 
             def archiver(file_path, arcname):
-                self.LOG.info("{0} => {1}".format(file_path, arcname))
+                self.LOG.info(f"{file_path} => {arcname}")
 
         self.archive_all_files(archiver)
 
@@ -295,9 +289,7 @@ class GitArchiver(object):
                 patterns = exclude_patterns[key]
                 for p in patterns:
                     if fnmatch(file_name, p) or fnmatch(repo_file_path, p):
-                        self.LOG.debug(
-                            "Exclude pattern matched {0}: {1}".format(p, repo_file_path)
-                        )
+                        self.LOG.debug(f"Exclude pattern matched {p}: {repo_file_path}")
                         is_excluded = True
 
             if not len(components):
@@ -400,7 +392,7 @@ class GitArchiver(object):
                             continue
 
                         yield submodule_file_path
-        except IOError:
+        except OSError:
             pass
 
     @staticmethod
@@ -493,7 +485,7 @@ def main():
     parser = OptionParser(
         usage="usage: %prog [-v] [--prefix PREFIX] [--no-exclude] [--force-submodules]"
         " [--extra EXTRA1 [EXTRA2]] [--dry-run] OUTPUT_FILE",
-        version="%prog {0}".format(__version__),
+        version=f"%prog {__version__}",
     )
 
     parser.add_option(
@@ -594,7 +586,7 @@ def main():
         )
         archiver.create(output_file_path, options.dry_run)
     except Exception as e:
-        parser.exit(2, "{0}\n".format(e))
+        parser.exit(2, f"{e}\n")
 
     sys.exit(0)
 
