@@ -28,7 +28,8 @@ linux_build = sys.platform.startswith("linux")
 
 sha512 = hashlib.sha512()
 src_files = filter(
-    len, ["@CYTHON_BINDINGS_SOURCES@", "@CYTHON_BINDINGS_GENERATE_SOURCES@"]
+    len,
+    "@CYTHON_BINDINGS_SOURCES@;@CYTHON_BINDINGS_GENERATE_SOURCES@".split(";"),  # noqa: SIM905
 )
 
 
@@ -74,13 +75,13 @@ class pkg_config:
         self.library_dirs = [x for x in library_dirs.split(";") if len(x)]
         self.libraries = [
             re.sub("^lib", "", get_lib_name(lib))
-            for lib in ["@CYTHON_BINDINGS_LIBRARIES@"]
+            for lib in "@CYTHON_BINDINGS_LIBRARIES@".split(";")  # noqa: SIM905
             if len(lib)
         ]
         self.libraries = list(set(self.libraries))
         self.library_dirs += [
             os.path.dirname(lib)
-            for lib in ["@CYTHON_BINDINGS_TARGET_FILES@"]
+            for lib in "@CYTHON_BINDINGS_TARGET_FILES@".split(";")  # noqa: SIM905
             if len(lib)
         ]
         self.library_dirs = list(set(self.library_dirs))
@@ -91,7 +92,9 @@ class pkg_config:
             self.libraries = []
         if not win32_build:
             self.extra_objects = [
-                lib for lib in ["@CYTHON_BINDINGS_STATIC_LIBRARIES@"] if len(lib)
+                lib
+                for lib in "@CYTHON_BINDINGS_STATIC_LIBRARIES@".split(";")  # noqa: SIM905
+                if len(lib)
             ]
         else:
             self.extra_objects = []
@@ -114,7 +117,7 @@ def cxx_standard_cmp(lhs):
 
 
 cxx_standard = max(
-    map(cxx_standard, ["0", "@CYTHON_BINDINGS_CXX_STANDARD@"]),
+    map(cxx_standard, "0;@CYTHON_BINDINGS_CXX_STANDARD@".split(";")),  # noqa: SIM905
     key=cxx_standard_cmp,
 )
 if cxx_standard != 0:
@@ -154,19 +157,21 @@ def GenExtension(name):
     )
 
 
-extensions = [GenExtension(x) for x in ["@CYTHON_BINDINGS_MODULES@"]]
+extensions = [GenExtension(x) for x in "@CYTHON_BINDINGS_MODULES@".split(";")]  # noqa: SIM905
 
 extensions = cythonize(extensions)
 
-packages = [p.split(".")[0] for p in ["@CYTHON_BINDINGS_MODULES@"]]
+packages = [p.split(".")[0] for p in "@CYTHON_BINDINGS_MODULES@".split(";")]  # noqa: SIM905
 package_data = {
-    p: [
-        x.replace(p + "/", "")
-        for x in filter(
-            lambda x: x.startswith(p + "/"),
-            ["@CYTHON_BINDINGS_EXPORT_SOURCES@"],
+    p: list(
+        map(
+            lambda x: x.replace(p + "/", ""),
+            filter(
+                lambda x: x.startswith(p + "/"),
+                "@CYTHON_BINDINGS_EXPORT_SOURCES@".split(";"),  # noqa: SIM905
+            ),
         )
-    ]
+    )
     for p in packages
 }
 
