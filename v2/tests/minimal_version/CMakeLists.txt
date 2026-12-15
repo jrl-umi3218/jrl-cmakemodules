@@ -29,17 +29,28 @@ add_cmake_test(
     NAME mv-consumer-new
     SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/mv-consumer"
     DEPENDS mv-project-new
-    EXTRA_OPTIONS "-DFAKE_DEP_VERSION=3.5.0"
+    EXTRA_OPTIONS "-DFAKE_DEP_VERSION=3.5.0" "-DMV_FIND_REQUIRED=ON"
 )
 
-# 4. A consumer with an older dependency is stopped by the guard exported in
+# 4. A consumer with an older dependency and REQUIRED is stopped by the guard exported in
 # mv-project's dependencies.cmake, even though mv-project itself was built against 3.5.0.
 add_cmake_test(
     NAME mv-consumer-old
     SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/mv-consumer"
     DEPENDS mv-project-new
-    EXTRA_OPTIONS "-DFAKE_DEP_VERSION=2.9.0"
+    EXTRA_OPTIONS "-DFAKE_DEP_VERSION=2.9.0" "-DMV_FIND_REQUIRED=ON"
     PASS_REGULAR_EXPRESSION "does not satisfy MINIMAL_VERSION"
+)
+
+# 4bis. Same consumer without REQUIRED: warning, mv-project_FOUND and FakeDep_FOUND set to
+# FALSE, and the configure/install still completes.
+add_cmake_test(
+    NAME mv-consumer-old-optional
+    SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/mv-consumer"
+    DEPENDS mv-project-new
+    EXTRA_OPTIONS "-DFAKE_DEP_VERSION=2.9.0"
+    PASS_REGULAR_EXPRESSION
+        "CMake Warning at .*does not satisfy MINIMAL_VERSION.*CHECK: mv-project_FOUND=0.*CHECK: FakeDep_FOUND=FALSE.*CHECK: installed"
 )
 
 # 5. A request without a version is refused, not read as "no version requested".

@@ -204,12 +204,19 @@ foreach(ll IN LISTS all_interface_link_libraries)
         string(APPEND fd "endif()\n\n")
     endif()
 
-    # MINIMAL_VERSION guard
+    # MINIMAL_VERSION guard.
+    # Manage REQUIRED and QUIET arguments.
     if(NOT "${minimal_version}" STREQUAL "")
-        string(APPEND fd "if(NOT ${package_name}_VERSION)\n")
+        string(APPEND fd "set(_jrl_version_problem_${package_name} \"\")\n")
+        string(APPEND fd "if(NOT ${package_name}_FOUND)\n")
         string(
             APPEND fd
-            "    message(FATAL_ERROR \"Package ${package_name} does not report its version (${package_name}_VERSION is not set), so MINIMAL_VERSION ${minimal_version} required by @PROJECT_NAME@ cannot be checked.\")\n"
+            "    # The dependency is already reported not found: find_dependency() marked @PROJECT_NAME@ as not found.\n"
+        )
+        string(APPEND fd "elseif(NOT ${package_name}_VERSION)\n")
+        string(
+            APPEND fd
+            "    set(_jrl_version_problem_${package_name} \"Package ${package_name} does not report its version (${package_name}_VERSION is not set), so MINIMAL_VERSION ${minimal_version} required by @PROJECT_NAME@ cannot be checked.\")\n"
         )
         string(
             APPEND fd
@@ -217,9 +224,26 @@ foreach(ll IN LISTS all_interface_link_libraries)
         )
         string(
             APPEND fd
-            "    message(FATAL_ERROR \"Package ${package_name} found in version \${${package_name}_VERSION} does not satisfy MINIMAL_VERSION ${minimal_version} required by @PROJECT_NAME@.\")\n"
+            "    set(_jrl_version_problem_${package_name} \"Package ${package_name} found in version \${${package_name}_VERSION} does not satisfy MINIMAL_VERSION ${minimal_version} required by @PROJECT_NAME@.\")\n"
         )
-        string(APPEND fd "endif()\n\n")
+        string(APPEND fd "endif()\n")
+        string(APPEND fd "if(_jrl_version_problem_${package_name})\n")
+        string(APPEND fd "    set(${package_name}_FOUND FALSE)\n")
+        string(APPEND fd "    set(@PROJECT_NAME@_FOUND FALSE)\n")
+        string(
+            APPEND fd
+            "    set(@PROJECT_NAME@_NOT_FOUND_MESSAGE \"\${_jrl_version_problem_${package_name}}\")\n"
+        )
+        string(APPEND fd "    if(\${CMAKE_FIND_PACKAGE_NAME}_FIND_REQUIRED)\n")
+        string(
+            APPEND fd
+            "        message(FATAL_ERROR \"\${_jrl_version_problem_${package_name}}\")\n"
+        )
+        string(APPEND fd "    elseif(NOT \${CMAKE_FIND_PACKAGE_NAME}_FIND_QUIETLY)\n")
+        string(APPEND fd "        message(WARNING \"\${_jrl_version_problem_${package_name}}\")\n")
+        string(APPEND fd "    endif()\n")
+        string(APPEND fd "endif()\n")
+        string(APPEND fd "unset(_jrl_version_problem_${package_name})\n\n")
     endif()
 endforeach()
 
