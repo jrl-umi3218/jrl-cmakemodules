@@ -6,6 +6,9 @@ cmake_minimum_required(VERSION 3.22)
 @PACKAGE_INIT@
 message(DEBUG "Welcome to @PROJECT_NAME@ !")
 
+# The search is live until a component, or the dependencies it pulls in, marks it as failed.
+set(@PROJECT_NAME@_FOUND True)
+
 # valid components that can be searched for
 set(@PROJECT_NAME@_supported_components @JRL_PROJECT_COMPONENTS@)
 message(DEBUG "   Valid components for @PROJECT_NAME@: ${@PROJECT_NAME@_supported_components}")
@@ -30,6 +33,17 @@ foreach(component ${@PROJECT_NAME@_FIND_COMPONENTS})
             "           Including ${CMAKE_CURRENT_LIST_DIR}/${component}/dependencies.cmake"
         )
         include("${CMAKE_CURRENT_LIST_DIR}/${component}/dependencies.cmake")
+
+        # A rejected dependency (find_dependency failure or MINIMAL_VERSION guard) sets
+        # @PROJECT_NAME@_FOUND to False: stop the search, keep the diagnostic message.
+        if(NOT @PROJECT_NAME@_FOUND)
+            message(
+                DEBUG
+                "           A dependency of component ${component} was rejected, stopping."
+            )
+            set(@PROJECT_NAME@_${component}_FOUND False)
+            break()
+        endif()
 
         set(@PROJECT_NAME@_${component}_FOUND True)
     else()

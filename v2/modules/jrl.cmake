@@ -1837,6 +1837,7 @@ jrl_export_dependency(
         [PACKAGE_TARGETS <targets>...]
         [EXPECTED_TARGETS <targets>...]
         [MODULE_FILE <path>]
+        [MINIMAL_VERSION <version>]
 )
 ```
 
@@ -1864,6 +1865,7 @@ are relevant.
 * `PACKAGE_TARGETS`: Imported targets created by `find_package()` that should be tracked (list).
 * `EXPECTED_TARGETS`: The expected targets passed to `jrl_find_package()`. Only used for debugging in generate-dependencies.cmake.
 * `MODULE_FILE`: Absolute path to the Find<Package>.cmake module used, if any.
+* `MINIMAL_VERSION`: Minimal version of the dependency that is accepted.
 
 
 ### Example
@@ -1894,7 +1896,7 @@ endif()
 #]============================================================================]
 function(jrl_export_dependency)
     set(options)
-    set(oneValueArgs PACKAGE_NAME MODULE_FILE)
+    set(oneValueArgs PACKAGE_NAME MODULE_FILE MINIMAL_VERSION)
     set(multiValueArgs FIND_PACKAGE_ARGS PACKAGE_VARIABLES PACKAGE_TARGETS EXPECTED_TARGETS)
     cmake_parse_arguments(arg "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
     _jrl_check_no_unrecognized_arguments(arg)
@@ -1914,6 +1916,7 @@ function(jrl_export_dependency)
     string(JSON json SET "${json}" "package_targets" "\"${arg_PACKAGE_TARGETS}\"")
     string(JSON json SET "${json}" "expected_targets" "\"${arg_EXPECTED_TARGETS}\"")
     string(JSON json SET "${json}" "module_file" "\"${arg_MODULE_FILE}\"")
+    string(JSON json SET "${json}" "minimal_version" "\"${arg_MINIMAL_VERSION}\"")
     string(JSON package_dependencies_length LENGTH "${pd_json}" "package_dependencies")
     string(
         JSON pd_json
@@ -1938,6 +1941,7 @@ jrl_find_package(
     [COMPONENTS <comp>...]
     [REQUIRED]
     [EXPECTED_TARGETS <target>...]
+    [MINIMAL_VERSION <version>]
 )
 ```
 
@@ -1956,6 +1960,7 @@ jrl_find_package(
     <PackageName> [<version>] [REQUIRED] [COMPONENTS <components>...] - The same as find_package.
     EXPECTED_TARGETS <target>... - Optional list of targets expected to be imported by find_package().
     If all listed targets already exist (imported by another project for example), find_package() is skipped.
+    MINIMAL_VERSION <version> - Optional lower bound on ${<PackageName>_VERSION}.
 
 
 ### Example
@@ -1963,11 +1968,12 @@ jrl_find_package(
 jrl_find_package(Eigen 3.3 REQUIRED)
 jrl_find_package(Boost REQUIRED COMPONENTS filesystem system)
 jrl_find_package(Eigen3 CONFIG REQUIRED EXPECTED_TARGETS Eigen3::Eigen)
+jrl_find_package(Catch2 REQUIRED MINIMAL_VERSION 3)
 ```
 #]============================================================================]
 macro(jrl_find_package)
     set(options)
-    set(oneValueArgs)
+    set(oneValueArgs MINIMAL_VERSION)
     set(multiValueArgs EXPECTED_TARGETS)
     cmake_parse_arguments(arg "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
 
@@ -1985,7 +1991,7 @@ macro(jrl_find_package)
     # Pkg name is the first argument of find_package(<pkg_name> ...)
     set(package_name ${ARGV0})
 
-    # Throw an error if user provides EXPECTED_TARGETS without any value.
+    # Throw an error if user provides EXPECTED_TARGETS or MINIMAL_VERSION without any value.
     if(arg_KEYWORDS_MISSING_VALUES)
         string(REPLACE ";" ", " missing_values_pp "${arg_KEYWORDS_MISSING_VALUES}")
         message(FATAL_ERROR "Missing values for keyword(s): ${missing_values_pp}")
@@ -1993,6 +1999,16 @@ macro(jrl_find_package)
 
     set(expected_targets ${arg_EXPECTED_TARGETS})
     set(find_package_args ${arg_UNPARSED_ARGUMENTS})
+    set(minimal_version ${arg_MINIMAL_VERSION})
+
+    # If REQUIRED is set, MINIMAL_VERSION will report a fatal error
+    if("REQUIRED" IN_LIST find_package_args)
+        set(package_is_required TRUE)
+        set(problem_severity FATAL_ERROR)
+    else()
+        set(package_is_required FALSE)
+        set(problem_severity WARNING)
+    endif()
 
     # We want to skip the find_package call if all expected targets are already present,
     # imported by another package for example.
@@ -2108,6 +2124,31 @@ The expected targets that were not imported are: ${unmatched_expected_targets_pp
         message(STATUS "   Version found: ${${package_name}_VERSION}")
     endif()
 
+    if(DEFINED minimal_version AND ${package_name}_FOUND AND NOT skip_find_package)
+        set(version_problem "")
+        if(NOT ${package_name}_VERSION)
+            set(version_problem
+                "Package '${package_name}' does not report its version (${package_name}_VERSION is not set), so MINIMAL_VERSION ${minimal_version} cannot be checked."
+            )
+        elseif(NOT ${${package_name}_VERSION} VERSION_GREATER_EQUAL ${minimal_version})
+            set(version_problem
+                "Package '${package_name}' found in version '${${package_name}_VERSION}' does not satisfy MINIMAL_VERSION ${minimal_version}."
+            )
+        endif()
+
+        if(version_problem)
+            message(${problem_severity} "${version_problem}")
+            if(NOT package_is_required)
+                set(${package_name}_FOUND FALSE)
+            endif()
+        else()
+            message(
+                STATUS
+                "   Version ${${package_name}_VERSION} satisfies MINIMAL_VERSION ${minimal_version}"
+            )
+        endif()
+    endif()
+
     string(REPLACE ";" ", " package_variables_pp "${package_variables}")
     if(package_variables)
         message(DEBUG "   New variables detected: ${package_variables_pp}")
@@ -2129,6 +2170,7 @@ The expected targets that were not imported are: ${unmatched_expected_targets_pp
         PACKAGE_TARGETS "${package_targets}"
         EXPECTED_TARGETS "${expected_targets}"
         MODULE_FILE "${module_file}"
+        MINIMAL_VERSION "${minimal_version}"
     )
 
     # Unset temporary variables
@@ -2148,7 +2190,11 @@ The expected targets that were not imported are: ${unmatched_expected_targets_pp
     unset(all_expected_targets_present)
     unset(skip_find_package)
     unset(module_dir)
+    unset(minimal_version)
     unset(find_package_args)
+    unset(package_is_required)
+    unset(problem_severity)
+    unset(version_problem)
     unset(unmatched_expected_targets)
     unset(expected_target)
     unset(expected_targets_pp)

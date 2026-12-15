@@ -36,7 +36,10 @@ function(add_cmake_test)
     # when multiple tests have the same base name but different options or dependencies.
     string(SHA256 hash "${source_dir};${arg_EXTRA_OPTIONS};${arg_DEPENDS}")
     string(SUBSTRING ${hash} 0 8 test_id)
-    set(test_name "${name} ${arg_EXTRA_OPTIONS} (test_id=${test_id})")
+    # EXTRA_OPTIONS is a list: replacing ; by space to avoid issue when providing
+    # ${name}_TEST_NAME as a DEPENDS argument that interpret ; as a list.
+    string(REPLACE ";" " " spaced_extra_options "${arg_EXTRA_OPTIONS}")
+    set(test_name "${name} ${spaced_extra_options} (test_id=${test_id})")
 
     # Cache the directories and test name for potential external use (e.g., by dependent tests)
     set(${name}_SOURCE_DIR "${source_dir}" CACHE PATH "Source directory for ${name}")
