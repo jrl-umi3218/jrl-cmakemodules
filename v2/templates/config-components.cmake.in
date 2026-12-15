@@ -37,7 +37,10 @@ foreach(component ${@PROJECT_NAME@_FIND_COMPONENTS})
         # A rejected dependency (find_dependency failure or MINIMAL_VERSION guard) sets
         # @PROJECT_NAME@_FOUND to False: stop the search, keep the diagnostic message.
         if(NOT @PROJECT_NAME@_FOUND)
-            message(DEBUG "           A dependency of component ${component} was rejected, stopping.")
+            message(
+                DEBUG
+                "           A dependency of component ${component} was rejected, stopping."
+            )
             set(@PROJECT_NAME@_${component}_FOUND False)
             break()
         endif()
