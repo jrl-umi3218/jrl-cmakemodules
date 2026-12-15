@@ -589,7 +589,7 @@ class DebianChangelogVersionExtractor(VersionExtractor):
             maintainer = "Maintainer <maintainer@example.com>"
 
         # Format RFC 5322 timestamp
-        now = datetime.datetime.now(datetime.UTC).astimezone()
+        now = datetime.datetime.now(datetime.timezone.utc).astimezone()
         debian_date = now.strftime("%a, %d %b %Y %H:%M:%S %z")
 
         # Write out using the compliant version with the preserved suffix
