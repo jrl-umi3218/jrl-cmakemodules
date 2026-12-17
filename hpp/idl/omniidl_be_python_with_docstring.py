@@ -24,9 +24,9 @@
 # ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
 
+from omniidl import idlast, idltype, idlvisitor
 from omniidl_be.python import output_inline
 from omniidl_be.python import run as run_parent
-from omniidl import idlvisitor, idlast, idltype
 
 
 def _rreplace(s, old, new, occurrence):
@@ -74,7 +74,7 @@ class CommentToConstVisitor(idlvisitor.AstVisitor):
                             break
                         line = fp.readline()
                         texts.append("           \t" + line)
-        except Exception:
+        except Exception:  # noqa: BLE001, S110
             pass
         if len(texts) == 0:
             return None
@@ -112,14 +112,14 @@ class CommentToConstVisitor(idlvisitor.AstVisitor):
             elif isinstance(parent, idlast.AST):
                 parent._AST__declarations.append(const)
             else:
-                print("%s:%s: warning: doc ignored" % (node.file(), node.line()))
+                print(f"{node.file()}:{node.line()}: warning: doc ignored")
 
     def visitAST(self, node):
         for n in node.declarations():
             if not output_inline and not n.mainFile():
                 continue
 
-            if isinstance(n, idlast.Module) or isinstance(n, idlast.Interface):
+            if isinstance(n, (idlast.Module, idlast.Interface)):
                 self._addDoc(node, n)
                 n.accept(self)
 
@@ -128,7 +128,7 @@ class CommentToConstVisitor(idlvisitor.AstVisitor):
             if not output_inline and not n.mainFile():
                 continue
 
-            if isinstance(n, idlast.Module) or isinstance(n, idlast.Interface):
+            if isinstance(n, (idlast.Module, idlast.Interface)):
                 self._addDoc(node, n)
                 n.accept(self)
 

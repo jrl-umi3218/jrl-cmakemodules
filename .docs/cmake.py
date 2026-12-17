@@ -6,7 +6,7 @@
 import os
 import re
 from dataclasses import dataclass
-from typing import Any, List, Tuple, Type, cast
+from typing import Any, cast
 
 import sphinx
 
@@ -17,14 +17,14 @@ if sphinx.version_info >= (2,):
     from docutils.parsers.rst import Directive, directives
     from docutils.transforms import Transform
     from docutils.utils.code_analyzer import Lexer, LexerError
-
-    from sphinx import addnodes
     from sphinx.directives import ObjectDescription, nl_escape_re
     from sphinx.domains import Domain, ObjType
     from sphinx.roles import XRefRole
     from sphinx.util import logging, ws_re
     from sphinx.util.docutils import ReferenceRole
     from sphinx.util.nodes import make_refnode
+
+    from sphinx import addnodes
 else:
     # Sphinx 2.x is required.
     assert sphinx.version_info >= (2,)
@@ -46,7 +46,7 @@ else:
 # - manual/cmake-buildsystem.7.html
 #     (with nested $<..>; relative and absolute paths, "::")
 
-from pygments.lexer import bygroups  # noqa I100
+from pygments.lexer import bygroups
 from pygments.lexers import CMakeLexer
 from pygments.token import (
     Comment,
@@ -140,7 +140,7 @@ class CMakeModule(Directive):
     required_arguments = 1
     optional_arguments = 0
     final_argument_whitespace = True
-    option_spec = {"encoding": directives.encoding}
+    option_spec = {"encoding": directives.encoding}  # noqa: RUF012
 
     def __init__(self, *args, **keys):
         self.re_start = re.compile(r"^#\[(?P<eq>=*)\[\.rst:$")
@@ -152,7 +152,7 @@ class CMakeModule(Directive):
             raise self.warning(f"{self.name!r} directive disabled.")
 
         env = self.state.document.settings.env
-        rel_path, path = env.relfn2path(self.arguments[0])
+        _rel_path, path = env.relfn2path(self.arguments[0])
         path = os.path.normpath(path)
         encoding = self.options.get("encoding", settings.input_encoding)
         e_handler = settings.input_encoding_error_handler
@@ -167,7 +167,7 @@ class CMakeModule(Directive):
                 f"Cannot encode input file path {path!r} (wrong locale?)."
             )
             raise self.severe(msg)
-        except IOError as error:
+        except OSError as error:
             msg = f"Problems with {self.name!r} directive path:\n{error}."
             raise self.severe(msg)
         raw_lines = f.read().splitlines()
@@ -261,8 +261,8 @@ class CMakeTransform(Transform):
         if title is None:
             fname = os.path.join(env.srcdir, docname + ".rst")
             try:
-                f = open(fname, "r", encoding=settings.input_encoding)
-            except IOError:
+                f = open(fname, "r", encoding=settings.input_encoding)  # noqa: SIM115
+            except OSError:
                 title = False
             else:
                 for line in f:
@@ -281,7 +281,7 @@ class CMakeTransform(Transform):
         env = self.document.settings.env
 
         # Treat some documents as cmake domain objects.
-        objtype, sep, tail = env.docname.partition("/")
+        objtype, _sep, tail = env.docname.partition("/")
         make_index_entry = _cmake_index_objs.get(objtype)
         if make_index_entry:
             title = self.parse_title(env.docname)
@@ -345,7 +345,7 @@ class CMakeObject(ObjectDescription):
 
 
 class CMakeGenexObject(CMakeObject):
-    option_spec = {
+    option_spec = {  # noqa: RUF012
         "target": directives.unchanged,
     }
 
@@ -373,12 +373,12 @@ class CMakeSignatureObject(CMakeObject):
     BREAK_SMART = "smart"
     BREAK_VERBATIM = "verbatim"
 
-    BREAK_CHOICES = {BREAK_ALL, BREAK_SMART, BREAK_VERBATIM}
+    BREAK_CHOICES = {BREAK_ALL, BREAK_SMART, BREAK_VERBATIM}  # noqa: RUF012
 
     def break_option(argument):
         return directives.choice(argument, CMakeSignatureObject.BREAK_CHOICES)
 
-    option_spec = {
+    option_spec = {  # noqa: RUF012
         "target": directives.unchanged,
         "break": break_option,
     }
@@ -420,7 +420,7 @@ class CMakeSignatureObject(CMakeObject):
         self.break_style = CMakeSignatureObject.BREAK_SMART
         super().__init__(*args, **kwargs)
 
-    def get_signatures(self) -> List[str]:
+    def get_signatures(self) -> list[str]:
         content = nl_escape_re.sub("", self.arguments[0])
         lines = sig_end_re.split(content)
 
@@ -534,7 +534,7 @@ class CMakeReferenceRole:
         class Class(parent):
             def __call__(
                 self, name: str, rawtext: str, text: str, *args, **kwargs
-            ) -> Tuple[List[Node], List[system_message]]:
+            ) -> tuple[list[Node], list[system_message]]:
                 text = CMakeReferenceRole._escape_angle_brackets(text)
                 return super().__call__(name, rawtext, text, *args, **kwargs)
 
@@ -542,11 +542,11 @@ class CMakeReferenceRole:
 
 
 class CMakeCRefRole(CMakeReferenceRole[ReferenceRole]):
-    nodeclass: Type[Element] = nodes.reference
-    innernodeclass: Type[TextElement] = nodes.literal
-    classes: List[str] = ["cmake", "literal"]
+    nodeclass: type[Element] = nodes.reference
+    innernodeclass: type[TextElement] = nodes.literal
+    classes: list[str] = ["cmake", "literal"]  # noqa: RUF012
 
-    def run(self) -> Tuple[List[Node], List[system_message]]:
+    def run(self) -> tuple[list[Node], list[system_message]]:
         refnode = self.nodeclass(self.rawtext)
         self.set_source_info(refnode)
 
@@ -616,7 +616,7 @@ class CMakeXRefTransform(Transform):
         # Find CMake cross-reference nodes and add index and target
         # nodes for them.
         for ref in self._document_findall_as_list(addnodes.pending_xref):
-            if not ref["refdomain"] == "cmake":
+            if ref["refdomain"] != "cmake":
                 continue
 
             objtype = ref["reftype"]
@@ -649,7 +649,7 @@ class CMakeDomain(Domain):
 
     name = "cmake"
     label = "CMake"
-    object_types = {
+    object_types = {  # noqa: RUF012
         "command": ObjType("command", "command"),
         "cpack_gen": ObjType("cpack_gen", "cpack_gen"),
         "envvar": ObjType("envvar", "envvar"),
@@ -668,7 +668,7 @@ class CMakeDomain(Domain):
         "prop_tgt": ObjType("prop_tgt", "prop_tgt"),
         "manual": ObjType("manual", "manual"),
     }
-    directives = {
+    directives = {  # noqa: RUF012
         "command": CMakeObject,
         "envvar": CMakeObject,
         "genex": CMakeGenexObject,
@@ -676,7 +676,7 @@ class CMakeDomain(Domain):
         "variable": CMakeObject,
         # Other `object_types` cannot be created except by the `CMakeTransform`
     }
-    roles = {
+    roles = {  # noqa: RUF012
         "cref": CMakeCRefRole(),
         "command": CMakeXRefRole(fix_parens=True, lowercase=True),
         "cpack_gen": CMakeXRefRole(),
@@ -696,7 +696,7 @@ class CMakeDomain(Domain):
         "prop_tgt": CMakeXRefRole(),
         "manual": CMakeXRefRole(),
     }
-    initial_data = {
+    initial_data = {  # noqa: RUF012
         "objects": {},  # fullname -> ObjectEntry
     }
 

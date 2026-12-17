@@ -25,21 +25,19 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 
-from __future__ import print_function
-from __future__ import unicode_literals
 
 import logging
-from os import extsep, path, readlink, curdir
-from subprocess import CalledProcessError, Popen, PIPE
+import re
 import sys
 import tarfile
-from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
-import re
+from os import curdir, extsep, path, readlink
+from subprocess import PIPE, CalledProcessError, Popen
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 __version__ = "1.17"
 
 
-class GitArchiver(object):
+class GitArchiver:
     """
     GitArchiver
 
@@ -105,9 +103,7 @@ class GitArchiver(object):
                 ).rstrip()
             )
         except CalledProcessError:
-            raise ValueError(
-                "{0} is not part of a git repository".format(main_repo_abspath)
-            )
+            raise ValueError(f"{main_repo_abspath} is not part of a git repository")
 
         self.prefix = prefix
         self.exclude = exclude
@@ -135,12 +131,10 @@ class GitArchiver(object):
         @type output_format: str
         """
         if output_format is None:
-            file_name, file_ext = path.splitext(output_path)
+            _file_name, file_ext = path.splitext(output_path)
             output_format = file_ext[len(extsep) :].lower()
             self.LOG.debug(
-                "Output format is not explicitly set, determined format is {0}.".format(
-                    output_format
-                )
+                f"Output format is not explicitly set, determined format is {output_format}."
             )
 
         if not dry_run:
@@ -164,25 +158,25 @@ class GitArchiver(object):
                 elif output_format == "txz":
                     t_mode = "w:xz"
                 else:
-                    t_mode = "w:{0}".format(output_format)
+                    t_mode = f"w:{output_format}"
 
-                archive = tarfile.open(path.abspath(output_path), t_mode)
+                archive = tarfile.open(path.abspath(output_path), t_mode)  # noqa: SIM115
 
                 def add_file(file_path, arcname):
                     archive.add(file_path, arcname)
 
             else:
-                raise RuntimeError("unknown format: {0}".format(output_format))
+                raise RuntimeError(f"unknown format: {output_format}")
 
             def archiver(file_path, arcname):
-                self.LOG.debug("Compressing {0} => {1}...".format(file_path, arcname))
+                self.LOG.debug(f"Compressing {file_path} => {arcname}...")
                 add_file(file_path, arcname)
 
         else:
             archive = None
 
             def archiver(file_path, arcname):
-                self.LOG.info("{0} => {1}".format(file_path, arcname))
+                self.LOG.info(f"{file_path} => {arcname}")
 
         self.archive_all_files(archiver)
 
@@ -216,7 +210,8 @@ class GitArchiver(object):
         def read_attributes(attributes_abspath):
             patterns = []
             if path.isfile(attributes_abspath):
-                attributes = open(attributes_abspath, "r").readlines()
+                with open(attributes_abspath, "r") as f:
+                    attributes = f.readlines()
                 patterns = []
                 for line in attributes:
                     tokens = line.strip().split()
@@ -232,7 +227,7 @@ class GitArchiver(object):
                 "git config --get core.attributesfile", repo_abspath
             ).rstrip()
             exclude_patterns[()] = read_attributes(global_attributes_abspath)
-        except Exception:
+        except Exception:  # noqa: BLE001, S110
             # And it's valid to not have them.
             pass
 
@@ -295,9 +290,7 @@ class GitArchiver(object):
                 patterns = exclude_patterns[key]
                 for p in patterns:
                     if fnmatch(file_name, p) or fnmatch(repo_file_path, p):
-                        self.LOG.debug(
-                            "Exclude pattern matched {0}: {1}".format(p, repo_file_path)
-                        )
+                        self.LOG.debug(f"Exclude pattern matched {p}: {repo_file_path}")
                         is_excluded = True
 
             if not len(components):
@@ -400,7 +393,7 @@ class GitArchiver(object):
                             continue
 
                         yield submodule_file_path
-        except IOError:
+        except OSError:
             pass
 
     @staticmethod
@@ -438,13 +431,12 @@ class GitArchiver(object):
 
         if not path.commonprefix([repo_abspath, abspath]):
             raise ValueError(
-                'abspath ("%s") MUST have common prefix with repo_abspath ("%s")'
-                % (abspath, repo_abspath)
+                f'abspath ("{abspath}") MUST have common prefix with repo_abspath ("{repo_abspath}")'
             )
 
         components = []
 
-        while not abspath == repo_abspath:
+        while abspath != repo_abspath:
             abspath, tail = path.split(abspath)
 
             if tail:
@@ -477,12 +469,7 @@ class GitArchiver(object):
         )
 
         if p.returncode:
-            if sys.version_info > (2, 6):
-                raise CalledProcessError(
-                    returncode=p.returncode, cmd=cmd, output=output
-                )
-            else:
-                raise CalledProcessError(returncode=p.returncode, cmd=cmd)
+            raise CalledProcessError(returncode=p.returncode, cmd=cmd, output=output)
 
         return output
 
@@ -493,7 +480,7 @@ def main():
     parser = OptionParser(
         usage="usage: %prog [-v] [--prefix PREFIX] [--no-exclude] [--force-submodules]"
         " [--extra EXTRA1 [EXTRA2]] [--dry-run] OUTPUT_FILE",
-        version="%prog {0}".format(__version__),
+        version=f"%prog {__version__}",
     )
 
     parser.add_option(
@@ -593,8 +580,8 @@ def main():
             options.prefix, options.exclude, options.force_sub, options.extra
         )
         archiver.create(output_file_path, options.dry_run)
-    except Exception as e:
-        parser.exit(2, "{0}\n".format(e))
+    except Exception as e:  # noqa: BLE001
+        parser.exit(2, f"{e}\n")
 
     sys.exit(0)
 

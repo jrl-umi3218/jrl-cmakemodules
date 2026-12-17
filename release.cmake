@@ -86,8 +86,15 @@ macro(RELEASE_SETUP)
         $$VERSION && if ! (git diff --quiet pyproject.toml) ; then
         (
           ${GIT}
-          add pyproject.toml && ${GIT} commit -m
-          "release: Update pyproject.toml version to $$VERSION" && echo
+          add
+          pyproject.toml
+          &&
+          ${GIT}
+          commit
+          -m
+          "release: Update pyproject.toml version to $$VERSION"
+          &&
+          echo
           "Updated pyproject.toml and committed"
         )
         ; fi
@@ -112,8 +119,15 @@ macro(RELEASE_SETUP)
         CHANGELOG.md && if ! (git diff --quiet CHANGELOG.md) ; then
         (
           ${GIT}
-          add CHANGELOG.md && ${GIT} commit -m
-          "release: Update CHANGELOG.md for $$VERSION" && echo
+          add
+          CHANGELOG.md
+          &&
+          ${GIT}
+          commit
+          -m
+          "release: Update CHANGELOG.md for $$VERSION"
+          &&
+          echo
           "Updated CHANGELOG.md and committed"
         )
         ; fi

@@ -23,14 +23,14 @@ Run with:
     uv run test_jrl_release.py -k test_xml   # Run specific tests
 """
 
-import sys
-import re
-import json
-import subprocess
 import argparse
-from pathlib import Path
-from io import StringIO
+import json
+import re
+import subprocess
+import sys
 from datetime import date
+from io import StringIO
+from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
@@ -39,7 +39,6 @@ from rich.console import Console
 # Import the module under test
 sys.path.insert(0, str(Path(__file__).parent))
 import jrl_release as release
-
 
 # ============================================================================
 # FIXTURES
@@ -581,7 +580,7 @@ def test_update_lock_file_cargo(tmp_path, mocker):
 
     assert path == str(tmp_path / "Cargo.lock")
     mock_run.assert_called_once_with(
-        ["cargo", "update", "--workspace"], cwd=tmp_path, timeout=60
+        ["cargo", "update", "--workspace"], check=False, cwd=tmp_path, timeout=60
     )
 
 
@@ -1195,7 +1194,7 @@ def test_changelog_extractor_update_version(sample_changelog, capsys):
     extractor.update_version("1.1.0")
 
     content = sample_changelog.read_text(encoding="utf-8")
-    today = date.today().isoformat()
+    today = date.today().isoformat()  # noqa: DTZ011
 
     # Should have both Unreleased and new version
     assert "## [Unreleased]" in content

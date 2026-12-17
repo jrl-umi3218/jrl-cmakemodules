@@ -3,18 +3,17 @@
 #
 
 try:
-    from setuptools import setup
-    from setuptools import Extension
+    from setuptools import Extension, setup
 except ImportError:
     from distutils.core import setup
     from distutils.extension import Extension
-
-from Cython.Build import cythonize
 
 import hashlib
 import os
 import re
 import sys
+
+from Cython.Build import cythonize
 
 try:
     from numpy import get_include as numpy_get_include
@@ -29,7 +28,8 @@ linux_build = sys.platform.startswith("linux")
 
 sha512 = hashlib.sha512()
 src_files = filter(
-    len, "@CYTHON_BINDINGS_SOURCES@;@CYTHON_BINDINGS_GENERATE_SOURCES@".split(";")
+    len,
+    "@CYTHON_BINDINGS_SOURCES@;@CYTHON_BINDINGS_GENERATE_SOURCES@".split(";"),  # noqa: SIM905
 )
 
 
@@ -61,13 +61,13 @@ def get_lib_name(path):
     return ret[0:dot_idx]
 
 
-class pkg_config(object):
+class pkg_config:
     def __init__(self):
         compile_args = "@CYTHON_BINDINGS_COMPILE_DEFINITIONS@"
         self.compile_args = ["-D" + x for x in compile_args.split(";") if len(x)]
         self.compile_args = list(set(self.compile_args))
         include_dirs = "@CYTHON_BINDINGS_INCLUDE_DIRECTORIES@"
-        include_dirs += ";{}".format(numpy_get_include())
+        include_dirs += f";{numpy_get_include()}"
         self.include_dirs = [x for x in include_dirs.split(";") if len(x)]
         self.include_dirs.append("@CMAKE_CURRENT_SOURCE_DIR@/include")
         self.include_dirs = list(set(self.include_dirs))
@@ -75,25 +75,25 @@ class pkg_config(object):
         self.library_dirs = [x for x in library_dirs.split(";") if len(x)]
         self.libraries = [
             re.sub("^lib", "", get_lib_name(lib))
-            for lib in "@CYTHON_BINDINGS_LIBRARIES@".split(";")
+            for lib in "@CYTHON_BINDINGS_LIBRARIES@".split(";")  # noqa: SIM905
             if len(lib)
         ]
         self.libraries = list(set(self.libraries))
         self.library_dirs += [
             os.path.dirname(lib)
-            for lib in "@CYTHON_BINDINGS_TARGET_FILES@".split(";")
+            for lib in "@CYTHON_BINDINGS_TARGET_FILES@".split(";")  # noqa: SIM905
             if len(lib)
         ]
         self.library_dirs = list(set(self.library_dirs))
         self.link_args = []
         if linux_build:
             for lib in self.libraries:
-                self.link_args += ["-Wl,--no-as-needed", "-l{}".format(lib)]
+                self.link_args += ["-Wl,--no-as-needed", f"-l{lib}"]
             self.libraries = []
         if not win32_build:
             self.extra_objects = [
                 lib
-                for lib in "@CYTHON_BINDINGS_STATIC_LIBRARIES@".split(";")
+                for lib in "@CYTHON_BINDINGS_STATIC_LIBRARIES@".split(";")  # noqa: SIM905
                 if len(lib)
             ]
         else:
@@ -106,7 +106,7 @@ config = pkg_config()
 def cxx_standard(value):
     try:
         return int(value)
-    except Exception:
+    except Exception:  # noqa: BLE001
         return 0
 
 
@@ -117,12 +117,12 @@ def cxx_standard_cmp(lhs):
 
 
 cxx_standard = max(
-    map(cxx_standard, "0;@CYTHON_BINDINGS_CXX_STANDARD@".split(";")),
+    map(cxx_standard, "0;@CYTHON_BINDINGS_CXX_STANDARD@".split(";")),  # noqa: SIM905
     key=cxx_standard_cmp,
 )
 if cxx_standard != 0:
     if not win32_build:
-        config.compile_args.append("-std=c++{}".format(cxx_standard))
+        config.compile_args.append(f"-std=c++{cxx_standard}")
         # In C++17 the register keyword is unused and reserved,
         # GCC still accepts it with a warning but clang errors by default
         # It is used in Python 2.7 header file and so we need this flag
@@ -157,18 +157,18 @@ def GenExtension(name):
     )
 
 
-extensions = [GenExtension(x) for x in "@CYTHON_BINDINGS_MODULES@".split(";")]
+extensions = [GenExtension(x) for x in "@CYTHON_BINDINGS_MODULES@".split(";")]  # noqa: SIM905
 
 extensions = cythonize(extensions)
 
-packages = [p.split(".")[0] for p in "@CYTHON_BINDINGS_MODULES@".split(";")]
+packages = [p.split(".")[0] for p in "@CYTHON_BINDINGS_MODULES@".split(";")]  # noqa: SIM905
 package_data = {
-    p: list(
+    p: list(  # noqa: C417
         map(
             lambda x: x.replace(p + "/", ""),
             filter(
                 lambda x: x.startswith(p + "/"),
-                "@CYTHON_BINDINGS_EXPORT_SOURCES@".split(";"),
+                "@CYTHON_BINDINGS_EXPORT_SOURCES@".split(";"),  # noqa: SIM905
             ),
         )
     )
@@ -177,7 +177,7 @@ package_data = {
 
 setup(
     name="@CYTHON_BINDINGS_PACKAGE_NAME@",
-    version="@CYTHON_BINDINGS_VERSION@+{}".format(version_hash),
+    version=f"@CYTHON_BINDINGS_VERSION@+{version_hash}",
     ext_modules=extensions,
     packages=packages,
     package_data=package_data,

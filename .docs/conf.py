@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #
 # Shared CMake submodule documentation build configuration file, created by
 # sphinx-quickstart on Wed Sep 27 13:16:53 2017.
@@ -12,11 +11,11 @@
 # All configuration values have a default; values that are commented out
 # serve to show the default.
 
-import sys
 import os
+import sys
 
-from docutils.parsers.rst import Directive
 from docutils import nodes
+from docutils.parsers.rst import Directive
 from sphinx.util.nodes import set_source_info
 
 # If extensions (or modules to document with autodoc) are in another directory,
@@ -53,7 +52,7 @@ class IfMode(Directive):
     required_arguments = 1
     optional_arguments = 0
     final_argument_whitespace = True
-    option_spec = {}
+    option_spec = {}  # noqa: RUF012
 
     def run(self):
         cm = self.state.document.settings.env.config.currentmode
@@ -159,7 +158,7 @@ try:
         "display_version": False,
         "navigation_depth": 3,
     }
-except Exception:
+except Exception:  # noqa: BLE001
     html_theme_path = []
 
 # The name for this set of Sphinx documents.  If None, it defaults to
