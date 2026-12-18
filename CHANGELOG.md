@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-18
+
 - v2: do not force `REQUIRED` and `QUIET` of `jrl_find_package()` on the generated `find_dependency()` calls
 - jrl_release: add support for `context.version` and `package.version` in conda `recipe.yaml`
 - pypa-metadata: Avoid `pypa-metadata.py` crash when the script is run a second time
@@ -93,7 +95,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 First release
 
 
-[Unreleased]: https://github.com/jrl-umi3218/jrl-cmakemodules/compare/v2.4.0...HEAD
+[Unreleased]: https://github.com/jrl-umi3218/jrl-cmakemodules/compare/v2.5.0...HEAD
+[2.5.0]: https://github.com/jrl-umi3218/jrl-cmakemodules/compare/v2.4.0...v2.5.0
 [2.4.0]: https://github.com/jrl-umi3218/jrl-cmakemodules/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/jrl-umi3218/jrl-cmakemodules/compare/v2.2.4...v2.3.0
 [2.2.4]: https://github.com/jrl-umi3218/jrl-cmakemodules/compare/v2.2.3...v2.2.4
